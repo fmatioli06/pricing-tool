@@ -259,7 +259,7 @@
 
   .result-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 1px;
     background: rgba(255,255,255,0.07);
     border-radius: 10px;
@@ -289,6 +289,18 @@
   }
   .result-cell .rv.pos { color: #6FCF97; }
   .result-cell .rv.neg { color: #EB5757; }
+  .result-cell .sublabel-cell {
+    font-size: 10px;
+    color: rgba(255,255,255,0.25);
+    margin-top: -2px;
+    font-style: italic;
+  }
+  .result-cell.highlight-cell {
+    background: rgba(111,207,151,0.08);
+  }
+  .result-cell.highlight-cell .rv {
+    color: #6FCF97;
+  }
   .result-fee-row {
     display: none;
     align-items: center;
@@ -446,16 +458,23 @@
 
     <div class="result-grid">
       <div class="result-cell">
-        <span class="rl">Total Cost</span>
+        <span class="rl">Materials & Costs</span>
         <span class="rv" id="r-cost">—</span>
       </div>
       <div class="result-cell">
-        <span class="rl">Your Pay</span>
+        <span class="rl">Labor Cost</span>
+        <span class="sublabel-cell">hourly rate × time per item</span>
         <span class="rv" id="r-labor">—</span>
       </div>
       <div class="result-cell">
         <span class="rl">Business Profit</span>
+        <span class="sublabel-cell">after paying yourself</span>
         <span class="rv pos" id="r-profit">—</span>
+      </div>
+      <div class="result-cell highlight-cell">
+        <span class="rl">You Take Home</span>
+        <span class="sublabel-cell">labor + profit combined</span>
+        <span class="rv" id="r-takehome">—</span>
       </div>
     </div>
 
@@ -466,7 +485,7 @@
 
     <div class="health-bar-wrap">
       <div class="health-bar-label">
-        <span id="r-margin-label">Profit margin</span>
+        <span id="r-margin-label">Profit margin <span style="font-size:10px; color:rgba(255,255,255,0.28); font-weight:400; letter-spacing:0.02em;">(business profit ÷ sell price, excludes your labor)</span></span>
         <span class="health-status good" id="r-health">—</span>
       </div>
       <div class="progress-track">
@@ -616,6 +635,10 @@
       <span class="bl">Your selling price</span>
       <span class="bv" id="b-total">—</span>
     </div>
+    <div class="bk-row" style="background: var(--green-light, #EAF2EC);">
+      <span class="bl" style="color: var(--green);">You take home (labor + profit)</span>
+      <span class="bv" style="color: var(--green);" id="b-takehome">—</span>
+    </div>
   </div>
 
 </main>
@@ -663,7 +686,8 @@
     const sellerFee = feeVal > 0 ? rawPrice / (1 - feeVal) - rawPrice : 0;
     const sellPrice = rawPrice + sellerFee;
 
-    const profitPerItem = sellPrice - baseCost - sellerFee;
+    const profitPerItem = rawPrice - baseCost;
+    const takeHome      = profitPerItem + laborPerItem;
     const actualMargin  = sellPrice > 0 ? (profitPerItem / sellPrice) * 100 : 0;
 
     // Warning
@@ -688,9 +712,9 @@
 
     // Health
     let healthClass, healthLabel, barClass;
-    if (actualMargin >= 30)      { healthClass = 'good'; healthLabel = '✓ Healthy';      barClass = '';     }
-    else if (actualMargin >= 15) { healthClass = 'ok';   healthLabel = '~ Decent';       barClass = 'ok';   }
-    else                          { healthClass = 'thin'; healthLabel = '✗ Thin margin';  barClass = 'thin'; }
+    if (actualMargin >= 30)      { healthClass = 'good'; healthLabel = `✓ ${actualMargin.toFixed(1)}% margin`; barClass = '';     }
+    else if (actualMargin >= 15) { healthClass = 'ok';   healthLabel = `~ ${actualMargin.toFixed(1)}% margin`; barClass = 'ok';   }
+    else                          { healthClass = 'thin'; healthLabel = `✗ ${actualMargin.toFixed(1)}% margin`; barClass = 'thin'; }
 
     const barPct = Math.min(actualMargin / 50 * 100, 100);
 
@@ -703,6 +727,8 @@
     profEl.textContent = fmt(profitPerItem, true);
     profEl.className   = 'rv ' + (profitPerItem >= 0 ? 'pos' : 'neg');
 
+    document.getElementById('r-takehome').textContent = fmt(takeHome, true);
+
     const feeRow = document.getElementById('r-fee-row');
     if (sellerFee > 0) {
       feeRow.classList.add('show');
@@ -711,7 +737,7 @@
       feeRow.classList.remove('show');
     }
 
-    document.getElementById('r-margin-label').textContent = `Profit margin · ${actualMargin.toFixed(1)}%`;
+    document.getElementById('r-margin-label').textContent = `Profit margin`;
     const healthEl = document.getElementById('r-health');
     healthEl.textContent = healthLabel;
     healthEl.className   = 'health-status ' + healthClass;
@@ -725,6 +751,7 @@
     document.getElementById('b-profit').textContent      = fmt(profitPerItem, true);
     document.getElementById('b-margin-pct').textContent  = v('margin').toFixed(0);
     document.getElementById('b-total').textContent       = fmt(sellPrice, true);
+    document.getElementById('b-takehome').textContent    = fmt(takeHome, true);
 
     const overheadRow = document.getElementById('b-overhead-row');
     overheadRow.querySelector('.bl').textContent = `Running costs (${v('overhead').toFixed(0)}% overhead)`;
