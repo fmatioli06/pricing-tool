@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>What Should I Charge? — Product Pricing Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --cream: #F9F6F1;
+    --warm-white: #FFFDF9;
+    --ink: #1C1917;
+    --ink-mid: #44403C;
+    --ink-light: #78716C;
+    --ink-faint: #A8A29E;
+    --border: #E7E2DA;
+    --border-strong: #C9C3B9;
+    --accent: #C84B2F;
+    --accent-light: #F3EBE8;
+    --accent-mid: #E07358;
+    --green: #3A6B45;
+    --green-light: #EAF2EC;
+    --amber: #8A5C1A;
+    --amber-light: #FDF3E3;
+    --shadow: 0 1px 3px rgba(28,25,23,0.06), 0 4px 16px rgba(28,25,23,0.05);
+    --shadow-lg: 0 2px 6px rgba(28,25,23,0.07), 0 12px 40px rgba(28,25,23,0.09);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    padding: 56px 24px 48px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: var(--warm-white);
+  }
+  .site-header .eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .site-header .eyebrow::before,
+  .site-header .eyebrow::after {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+  .site-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(30px, 5.5vw, 46px);
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.08;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+  .site-header p {
+    font-size: 14px;
+    color: var(--ink-light);
+    line-height: 1.65;
+    max-width: 380px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  /* ── LAYOUT ── */
+  .app {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+
+
+  /* ── INPUT CARD ── */
+  .input-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .input-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .input-card .card-desc {
+    font-size: 12px;
+    color: var(--ink-light);
+    margin-bottom: 22px;
+    line-height: 1.5;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .field-row.single { grid-template-columns: 1fr; }
+  .field-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-mid);
+    line-height: 1.4;
+  }
+  .field .sublabel {
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: -3px;
+    line-height: 1.4;
+  }
+  .field input, .field select {
+    padding: 10px 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink);
+    background: var(--cream);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+  }
+  .field input[type="number"] { text-align: right; }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2378716C' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    cursor: pointer;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--ink-mid);
+    box-shadow: 0 0 0 3px rgba(28,25,23,0.07);
+    background: var(--warm-white);
+  }
+
+  /* Input with prefix */
+  .input-wrap { position: relative; }
+  .input-wrap .prefix {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: var(--ink-light);
+    pointer-events: none;
+    font-weight: 400;
+  }
+  .input-wrap input { padding-left: 24px; }
+  .input-wrap .suffix {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: var(--ink-faint);
+    pointer-events: none;
+  }
+  .input-wrap input.has-suffix { padding-right: 50px; }
+
+  /* ── SELLER FEE ROW ── */
+  .fee-row-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 4px;
+  }
+  #custom-fee-wrap { display: none; }
+
+  /* ── RESULT CARD ── */
+  .result-card {
+    background: var(--ink);
+    border-radius: 20px;
+    padding: 36px 32px 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 8px rgba(28,25,23,0.1), 0 20px 60px rgba(28,25,23,0.18);
+    position: relative;
+    overflow: hidden;
+  }
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 260px;
+    height: 260px;
+    background: radial-gradient(circle, rgba(200,75,47,0.14) 0%, rgba(200,75,47,0) 65%);
+    pointer-events: none;
+  }
+  .result-card::after {
+    content: '';
+    position: absolute;
+    bottom: -40px;
+    left: -40px;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 70%);
+    pointer-events: none;
+  }
+  .result-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.20em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 10px;
+  }
+  .result-price {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(52px, 12vw, 78px);
+    font-weight: 400;
+    color: #FFFFFF;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+    transition: opacity 0.15s;
+  }
+  .result-reason {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.65;
+    margin-bottom: 28px;
+    max-width: 480px;
+    font-weight: 300;
+  }
+  .result-reason strong { color: rgba(255,255,255,0.85); font-weight: 500; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .result-cell {
+    background: rgba(255,255,255,0.04);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .result-cell .rl {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+  }
+  .result-cell .rv {
+    font-size: 16px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+    font-variant-numeric: tabular-nums;
+    font-family: 'DM Serif Display', serif;
+  }
+  .result-cell .rv.pos { color: #6FCF97; }
+  .result-cell .rv.neg { color: #EB5757; }
+  .result-fee-row {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 12px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    margin-top: -4px;
+  }
+  .result-fee-row.show { display: flex; }
+  .result-fee-row .rl { color: rgba(255,255,255,0.4); }
+  .result-fee-row .rv { color: rgba(255,255,255,0.7); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+  /* ── HEALTH BADGE ── */
+  .health-bar-wrap {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .health-bar-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .health-bar-label span { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .health-status {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .health-status.good  { background: rgba(111,207,151,0.15); color: #6FCF97; }
+  .health-status.ok    { background: rgba(242,201,76,0.15);  color: #F2C94C; }
+  .health-status.thin  { background: rgba(235,87,87,0.12);   color: #EB5757; }
+  .progress-track {
+    height: 5px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #6FCF97, #27AE60);
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-fill.ok   { background: linear-gradient(90deg, #F2C94C, #F2994A); }
+  .progress-fill.thin { background: linear-gradient(90deg, #EB5757, #C0392B); }
+
+  /* ── WARNING BANNER ── */
+  .warn-banner {
+    display: none;
+    background: var(--amber-light);
+    border: 1px solid rgba(138,92,26,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--amber);
+    line-height: 1.6;
+    margin-bottom: 16px;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .warn-banner.show { display: flex; }
+  .warn-banner .icon { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+
+  /* ── BREAKDOWN CARD ── */
+  .breakdown-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .breakdown-card h3 {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding: 16px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    margin: 0;
+  }
+  .bk-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 22px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .bk-row:last-child { border-bottom: none; }
+  .bk-row .bl { color: var(--ink-light); }
+  .bk-row .bv { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .bk-row.total {
+    background: var(--cream);
+    padding: 14px 22px;
+  }
+  .bk-row.total .bl { color: var(--ink); font-weight: 600; font-size: 13px; }
+  .bk-row.total .bv { color: var(--accent); font-size: 18px; font-family: 'DM Serif Display', serif; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 32px 20px 40px;
+    border-top: 1px solid var(--border);
+  }
+  footer p {
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+    line-height: 1.8;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 500px) {
+    .field-row.triple { grid-template-columns: 1fr 1fr; }
+    .input-card, .result-card, .breakdown-card { border-radius: 14px; }
+    .result-card { padding: 26px 22px 22px; }
+    .result-grid { grid-template-columns: 1fr 1fr; }
+    .fee-row-wrap { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 380px) {
+    .field-row, .field-row.triple { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <p class="eyebrow">Pricing Calculator</p>
+  <h1>What should I charge?</h1>
+  <p>Enter your costs and time — get a fair, profitable price in seconds.</p>
+</header>
+
+<main class="app">
+
+  <!-- Warning -->
+  <div class="warn-banner" id="warn-banner">
+    <span class="icon">⚠️</span>
+    <span id="warn-text">Your price may be too low to cover your costs and time.</span>
+  </div>
+
+  <!-- Result card -->
+  <div class="result-card">
+    <div class="result-label">Recommended Selling Price</div>
+    <div class="result-price" id="r-price">—</div>
+    <div class="result-reason" id="r-reason">Fill in your costs below to get your price.</div>
+
+    <div class="result-grid">
+      <div class="result-cell">
+        <span class="rl">Total Cost</span>
+        <span class="rv" id="r-cost">—</span>
+      </div>
+      <div class="result-cell">
+        <span class="rl">Your Pay</span>
+        <span class="rv" id="r-labor">—</span>
+      </div>
+      <div class="result-cell">
+        <span class="rl">Business Profit</span>
+        <span class="rv pos" id="r-profit">—</span>
+      </div>
+    </div>
+
+    <div class="result-fee-row" id="r-fee-row">
+      <span class="rl">Seller fee (built into price)</span>
+      <span class="rv" id="r-fee">—</span>
+    </div>
+
+    <div class="health-bar-wrap">
+      <div class="health-bar-label">
+        <span id="r-margin-label">Profit margin</span>
+        <span class="health-status good" id="r-health">—</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="r-bar" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inputs -->
+  <div class="input-card">
+    <h2>What does it cost to make?</h2>
+    <p class="card-desc">Include everything — materials, packaging, ingredients, and your time.</p>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Materials per batch</label>
+        <span class="sublabel">Supplies, packaging, ingredients</span>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="materials" min="0" step="0.25" value="5.00" oninput="calc()"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Items made per batch</label>
+        <span class="sublabel">How many does that make?</span>
+        <div class="input-wrap">
+          <input type="number" id="batch" min="1" step="1" value="1" oninput="calc()" style="padding-right: 52px; text-align: right;"/>
+          <span class="suffix">items</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Time to make one item</label>
+        <span class="sublabel">Setup, production, and cleanup</span>
+        <div class="input-wrap">
+          <input type="number" id="minutes" min="1" step="5" value="30" oninput="calc()" style="padding-right: 40px; text-align: right;"/>
+          <span class="suffix">min</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Your hourly rate</label>
+        <span class="sublabel">What your time is worth</span>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="hourly" min="1" step="5" value="20" oninput="calc()" style="padding-right: 40px; text-align: right;"/>
+          <span class="suffix">/hr</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Overhead %</label>
+        <span class="sublabel">Most makers use 10–15% · covers electricity, equipment wear &amp; software</span>
+        <div class="input-wrap">
+          <input type="number" id="overhead" min="0" max="50" step="1" value="12" oninput="calc()" style="padding-right: 28px; text-align: right;"/>
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="field" style="justify-content: flex-end;">
+        <label>Shipping &amp; packaging</label>
+        <span class="sublabel">If you cover this cost (optional)</span>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="shipping" min="0" step="0.25" value="0" oninput="calc()"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-card">
+    <h2>Profit &amp; selling fees</h2>
+    <p class="card-desc">Set your profit target and tell us where you're selling so we can build any fees into your price.</p>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Target profit margin</label>
+        <span class="sublabel">% of sell price that's pure profit</span>
+        <div class="input-wrap">
+          <input type="number" id="margin" min="0" max="80" step="5" value="30" oninput="calc()" style="padding-right: 28px; text-align: right;"/>
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="field" style="align-self: end;">
+        <span class="sublabel" style="padding-bottom: 2px; display:block;">30% is a healthy starting point for most makers.</span>
+      </div>
+    </div>
+
+    <div class="fee-row-wrap">
+      <div class="field">
+        <label>Where are you selling?</label>
+        <span class="sublabel">Fee is built into your price automatically</span>
+        <select id="seller-fee" onchange="toggleCustomFee(); calc()">
+          <option value="0">Direct / cash — no fee</option>
+          <option value="6.5" selected>Etsy (6.5%)</option>
+          <option value="2.9">Shopify (2.9%)</option>
+          <option value="5.0">Amazon Handmade (5%)</option>
+          <option value="3.0">Square (3%)</option>
+          <option value="2.9">PayPal (2.9%)</option>
+          <option value="2.7">Stripe (2.7%)</option>
+          <option value="10.0">eBay (~10%)</option>
+          <option value="15.0">Facebook Shop (15%)</option>
+          <option value="custom">Other / custom fee…</option>
+        </select>
+      </div>
+      <div class="field" id="custom-fee-wrap">
+        <label>Custom fee %</label>
+        <span class="sublabel">Enter the exact percentage</span>
+        <div class="input-wrap">
+          <input type="number" id="custom-fee" min="0" max="50" step="0.1" value="5" oninput="calc()" style="padding-right: 28px; text-align: right;"/>
+          <span class="suffix">%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cost breakdown -->
+  <div class="breakdown-card">
+    <h3>Price breakdown</h3>
+    <div class="bk-row">
+      <span class="bl">Materials &amp; supplies</span>
+      <span class="bv" id="b-materials">—</span>
+    </div>
+    <div class="bk-row">
+      <span class="bl">Your time (labor)</span>
+      <span class="bv" id="b-labor">—</span>
+    </div>
+    <div class="bk-row" id="b-overhead-row">
+      <span class="bl">Running costs (overhead %)</span>
+      <span class="bv" id="b-overhead">—</span>
+    </div>
+    <div class="bk-row" id="b-ship-row">
+      <span class="bl">Shipping &amp; packaging</span>
+      <span class="bv" id="b-ship">—</span>
+    </div>
+    <div class="bk-row">
+      <span class="bl">Business profit (<span id="b-margin-pct">30</span>% margin)</span>
+      <span class="bv" id="b-profit">—</span>
+    </div>
+    <div class="bk-row" id="b-fee-row">
+      <span class="bl">Seller fee <span id="b-fee-label"></span></span>
+      <span class="bv" id="b-fee">—</span>
+    </div>
+    <div class="bk-row total">
+      <span class="bl">Your selling price</span>
+      <span class="bv" id="b-total">—</span>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>Prices are estimates — always check local market rates.<br/>Built for Etsy sellers, makers &amp; small business owners.</p>
+</footer>
+
+<script>
+  function toggleCustomFee() {
+    const sel = document.getElementById('seller-fee').value;
+    document.getElementById('custom-fee-wrap').style.display = sel === 'custom' ? 'block' : 'none';
+  }
+
+  function v(id) { return parseFloat(document.getElementById(id).value) || 0; }
+  function fmt(n, force) {
+    if (n === undefined && !force) return '—';
+    return '$' + Math.abs(n).toFixed(2);
+  }
+
+  function calc() {
+    const materials   = v('materials');
+    const batch       = Math.max(v('batch'), 1);
+    const minutes     = Math.max(v('minutes'), 1);
+    const hourly      = Math.max(v('hourly'), 1);
+    const overheadPct = Math.max(v('overhead'), 0) / 100;
+    const shipping    = v('shipping');
+    const marginGoal  = Math.min(Math.max(v('margin'), 0), 79) / 100;
+
+    const feeEl  = document.getElementById('seller-fee');
+    const feeVal = feeEl.value === 'custom' ? v('custom-fee') / 100
+                 : parseFloat(feeEl.value) / 100 || 0;
+    const feeName = feeEl.value === 'custom' ? `(${(feeVal*100).toFixed(1)}%)`
+                  : feeEl.options[feeEl.selectedIndex].text.split('(')[1]?.replace(')','').trim() || '';
+
+    // Per-item figures
+    const matPerItem   = materials / batch;
+    const laborPerItem = (minutes / 60) * hourly;
+    const subCost      = matPerItem + laborPerItem + shipping;
+    const overheadAmt  = subCost * overheadPct;
+    const baseCost     = subCost + overheadAmt;
+
+    // Sell price: baseCost / (1 - margin), then gross up for fee
+    const rawPrice  = marginGoal < 1 ? baseCost / (1 - marginGoal) : baseCost * 2;
+    const sellerFee = feeVal > 0 ? rawPrice / (1 - feeVal) - rawPrice : 0;
+    const sellPrice = rawPrice + sellerFee;
+
+    const profitPerItem = sellPrice - baseCost - sellerFee;
+    const actualMargin  = sellPrice > 0 ? (profitPerItem / sellPrice) * 100 : 0;
+
+    // Warning
+    const warn = document.getElementById('warn-banner');
+    if (sellPrice > 0 && profitPerItem < 0) {
+      warn.classList.add('show');
+      document.getElementById('warn-text').textContent =
+        'Your margin target is too high for these costs — your profit has gone negative. Try lowering the margin % or increasing your price floor.';
+    } else {
+      warn.classList.remove('show');
+    }
+
+    // Reason text
+    const hourlyEarned = (profitPerItem + laborPerItem) / (minutes / 60);
+    const feeNameShort = feeEl.value !== '0' && feeEl.value !== 'custom'
+      ? feeEl.options[feeEl.selectedIndex].text.split('(')[0].trim()
+      : null;
+    let reason = `Covers <strong>${fmt(matPerItem)}</strong> in materials and pays you <strong>${fmt(laborPerItem)}</strong> for ${minutes} min of work`;
+    if (overheadAmt > 0) reason += `, plus <strong>${fmt(overheadAmt)}</strong> overhead (${v('overhead').toFixed(0)}%)`;
+    if (feeNameShort && feeVal > 0) reason += `. The ${feeNameShort} fee is already built in`;
+    reason += `. Your effective hourly rate: <strong>${fmt(hourlyEarned)}/hr</strong>.`;
+
+    // Health
+    let healthClass, healthLabel, barClass;
+    if (actualMargin >= 30)      { healthClass = 'good'; healthLabel = '✓ Healthy';      barClass = '';     }
+    else if (actualMargin >= 15) { healthClass = 'ok';   healthLabel = '~ Decent';       barClass = 'ok';   }
+    else                          { healthClass = 'thin'; healthLabel = '✗ Thin margin';  barClass = 'thin'; }
+
+    const barPct = Math.min(actualMargin / 50 * 100, 100);
+
+    // Update result card
+    document.getElementById('r-price').textContent   = fmt(sellPrice, true);
+    document.getElementById('r-reason').innerHTML    = reason;
+    document.getElementById('r-cost').textContent    = fmt(matPerItem + overheadAmt + shipping);
+    document.getElementById('r-labor').textContent   = fmt(laborPerItem);
+    const profEl = document.getElementById('r-profit');
+    profEl.textContent = fmt(profitPerItem, true);
+    profEl.className   = 'rv ' + (profitPerItem >= 0 ? 'pos' : 'neg');
+
+    const feeRow = document.getElementById('r-fee-row');
+    if (sellerFee > 0) {
+      feeRow.classList.add('show');
+      document.getElementById('r-fee').textContent = fmt(sellerFee, true);
+    } else {
+      feeRow.classList.remove('show');
+    }
+
+    document.getElementById('r-margin-label').textContent = `Profit margin · ${actualMargin.toFixed(1)}%`;
+    const healthEl = document.getElementById('r-health');
+    healthEl.textContent = healthLabel;
+    healthEl.className   = 'health-status ' + healthClass;
+    const barEl = document.getElementById('r-bar');
+    barEl.style.width = barPct.toFixed(1) + '%';
+    barEl.className   = 'progress-fill ' + barClass;
+
+    // Breakdown
+    document.getElementById('b-materials').textContent   = fmt(matPerItem);
+    document.getElementById('b-labor').textContent       = fmt(laborPerItem);
+    document.getElementById('b-profit').textContent      = fmt(profitPerItem, true);
+    document.getElementById('b-margin-pct').textContent  = v('margin').toFixed(0);
+    document.getElementById('b-total').textContent       = fmt(sellPrice, true);
+
+    const overheadRow = document.getElementById('b-overhead-row');
+    overheadRow.querySelector('.bl').textContent = `Running costs (${v('overhead').toFixed(0)}% overhead)`;
+    overheadRow.style.display = overheadAmt > 0 ? 'flex' : 'none';
+    document.getElementById('b-overhead').textContent = fmt(overheadAmt);
+
+    const shipRow = document.getElementById('b-ship-row');
+    shipRow.style.display = shipping > 0 ? 'flex' : 'none';
+    document.getElementById('b-ship').textContent = fmt(shipping);
+
+    const bFeeRow = document.getElementById('b-fee-row');
+    if (sellerFee > 0) {
+      bFeeRow.style.display = 'flex';
+      document.getElementById('b-fee').textContent      = fmt(sellerFee, true);
+      document.getElementById('b-fee-label').textContent = feeName ? `(${feeName})` : '';
+    } else {
+      bFeeRow.style.display = 'none';
+    }
+  }
+
+  calc();
+</script>
+</body>
+</html>
